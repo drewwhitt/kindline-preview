@@ -1,10 +1,33 @@
-/* Preview-only comment layer (tap-to-comment). Notes live in this browser's localStorage, keyed per page path. */
+/* Kindline shared comment layer (tap-to-comment). One copy used by every site in this repo.
+   Configure on the <script> tag:
+     data-comments="always"  -> tool is always on (the Kindline site itself)
+     data-comments="review"  -> tool is completely hidden and inert unless the URL has ?review=on
+                                (remembered for the browser session; ?review=off turns it off)
+     data-site="<folder>"    -> site key used to namespace saved notes, e.g. "kindline" or "concepts/aldermere"
+   Notes live in this browser's localStorage, keyed by site + page path. */
 (function(){
 var MARKUP="<div id=\"kc-pins\" aria-hidden=\"false\"></div>\n<div id=\"kc-dock\">\n  <p id=\"kc-hint\"><i>Comment mode on \u2014 tap anywhere to add a note</i></p>\n  <button type=\"button\" class=\"kc-btn\" id=\"kc-notes-btn\">Notes (0)</button>\n  <button type=\"button\" class=\"kc-btn\" id=\"kc-toggle\" aria-pressed=\"false\">Comment</button>\n</div>\n<div id=\"kc-note\" role=\"dialog\" aria-label=\"Note\">\n  <div class=\"kc-h\"><span id=\"kc-note-title\">Note</span><button type=\"button\" class=\"kc-x\" id=\"kc-note-x\" aria-label=\"Close\">\u00d7</button></div>\n  <textarea id=\"kc-text\" placeholder=\"What should change here?\"></textarea>\n  <div class=\"kc-row\"><button type=\"button\" class=\"kc-btn kc-solid\" id=\"kc-save\">Save</button><button type=\"button\" class=\"kc-btn kc-danger\" id=\"kc-del\">Delete</button></div>\n</div>\n<div id=\"kc-panel\" role=\"dialog\" aria-label=\"All notes\">\n  <div class=\"kc-h\"><span id=\"kc-panel-title\">Notes</span><button type=\"button\" class=\"kc-x\" id=\"kc-panel-x\" aria-label=\"Close\">\u00d7</button></div>\n  <p class=\"kc-scope\" id=\"kc-scope\"></p>\n  <ul id=\"kc-list\"></ul>\n  <p id=\"kc-empty\">No notes yet. Tap \u201cComment\u201d, then tap anywhere on the page.</p>\n  <div class=\"kc-row\"><button type=\"button\" class=\"kc-btn kc-solid\" id=\"kc-copy\">Copy all notes</button><button type=\"button\" class=\"kc-btn\" id=\"kc-copy-all\">Copy every page</button><button type=\"button\" class=\"kc-btn kc-danger\" id=\"kc-clear\">Clear all</button></div>\n  <textarea id=\"kc-fallback\" readonly></textarea>\n</div>\n";
 (function(){
+  var me=document.currentScript||document.querySelector('script[src*="comment.js"]');
+  var de=document.documentElement;
+  var MODE=((me&&me.getAttribute('data-comments'))||de.getAttribute('data-comments')||'always').toLowerCase();
+  var SITE=(me&&me.getAttribute('data-site'))||de.getAttribute('data-site')||'kindline';
+  var FLAG='kindline-review:'+SITE;
+  function ss(fn){try{return fn(window.sessionStorage)}catch(e){return null}}
+  if(MODE==='review'){
+    var q=null;try{q=new URLSearchParams(location.search).get('review')}catch(e){}
+    if(q==='on')ss(function(s){s.setItem(FLAG,'on')});
+    else if(q==='off')ss(function(s){s.removeItem(FLAG)});
+    if(ss(function(s){return s.getItem(FLAG)})!=='on'){window.__kcOff=true;return}
+  }
+  /* Load the stylesheet ourselves when the page didn't link it (review-mode sites don't ship it unless active). */
+  if(!document.querySelector('link[href*="comment.css"]')&&me&&me.src){
+    var lk=document.createElement('link');lk.rel='stylesheet';lk.href=me.src.replace(/comment\.js(\?.*)?$/,'comment.css');document.head.appendChild(lk);
+  }
   var wrap=document.createElement('div');wrap.id='kc-root';wrap.innerHTML=MARKUP;
   while(wrap.firstChild)document.body.appendChild(wrap.firstChild);
-  var PREFIX='kindline-notes-v2:';
+  var PREFIX='kindline-notes-v3:'+SITE+':';
+  var LEGACY='kindline-notes-v2:';
   var PATH=location.pathname.replace(/index\.html$/,'');
   var KEY=PREFIX+PATH;
   var PAGE=document.body.getAttribute('data-page')||document.title;
@@ -13,6 +36,8 @@ var MARKUP="<div id=\"kc-pins\" aria-hidden=\"false\"></div>\n<div id=\"kc-dock\
       text=$('kc-text'),list=$('kc-list'),empty=$('kc-empty'),fb=$('kc-fallback'),copyBtn=$('kc-copy'),clearBtn=$('kc-clear');
   var notes=[],mode=false,current=null,isNew=false;
   try{notes=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){notes=[]}
+  /* One-time carry-over of notes saved by the earlier Kindline-only version of this tool. */
+  if(SITE==='kindline'&&!notes.length){try{var lg=JSON.parse(localStorage.getItem(LEGACY+PATH)||'[]');if(lg&&lg.length){notes=lg;localStorage.setItem(KEY,JSON.stringify(notes));localStorage.removeItem(LEGACY+PATH)}}catch(e){}}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}}
   function docW(){return document.documentElement.clientWidth||window.innerWidth}
   function vp(){return window.innerWidth<761?'mobile':'desktop'}
@@ -59,7 +84,7 @@ var MARKUP="<div id=\"kc-pins\" aria-hidden=\"false\"></div>\n<div id=\"kc-dock\
     });
     empty.style.display=notes.length?'none':'block';
     copyBtn.style.display=clearBtn.style.display=notes.length?'':'none';
-    $('kc-panel-title').textContent='Notes ('+notes.length+')';$('kc-scope').textContent='This page: '+PAGE+'. Notes are saved per page.';
+    $('kc-panel-title').textContent='Notes ('+notes.length+')';$('kc-scope').textContent='This page: '+PAGE+'. Notes are saved per page, on this device.';
   }
 
   function closeNote(){
@@ -97,7 +122,9 @@ var MARKUP="<div id=\"kc-pins\" aria-hidden=\"false\"></div>\n<div id=\"kc-dock\
   function plain(){return fmt(notes)}
   function allPages(){
     var out=[],k,arr;
-    for(var i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(PREFIX)===0){try{arr=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){arr=[]}if(arr.length)out=out.concat(arr)}}
+    for(var i=0;i<localStorage.length;i++){k=localStorage.key(i);
+      var legacyKey=SITE==='kindline'&&k&&k.indexOf(LEGACY)===0&&localStorage.getItem(PREFIX+k.slice(LEGACY.length))===null;
+      if(k&&(k.indexOf(PREFIX)===0||legacyKey)){try{arr=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){arr=[]}if(arr.length)out=out.concat(arr)}}
     out.sort(function(a,b){return (a.page||'').localeCompare(b.page||'')||a.t-b.t});
     return fmt(out);
   }
@@ -132,7 +159,7 @@ var MARKUP="<div id=\"kc-pins\" aria-hidden=\"false\"></div>\n<div id=\"kc-dock\
   var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,120)});
   window.addEventListener('load',function(){render();setTimeout(render,600)});
   if(window.ResizeObserver){try{new ResizeObserver(function(){clearTimeout(rt);rt=setTimeout(render,120)}).observe(document.body)}catch(e){}}
-  window.__kc={plain:plain,allPages:allPages,setMode:setMode,addAt:addAt,render:render,openPanel:function(){notesBtn.click()},get notes(){return notes}};
+  window.__kc={site:SITE,mode:MODE,plain:plain,allPages:allPages,setMode:setMode,addAt:addAt,render:render,openPanel:function(){notesBtn.click()},get notes(){return notes}};
   render();
 })();
 })();

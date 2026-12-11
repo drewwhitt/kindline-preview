@@ -1,4 +1,4 @@
-/* Preview-only comment layer. Remove comment.css + comment.js (and their tags) before a real launch. */
+/* Kindline shared comment layer. Loaded only by sites that opt in; see shared/comment/comment.js. */
 #kc-dock,#kc-dock *,#kc-note,#kc-note *,#kc-panel,#kc-panel *,#kc-pins,#kc-pins *{box-sizing:border-box;font-family:"DM Sans",system-ui,-apple-system,sans-serif}
 #kc-pins{position:absolute;left:0;top:0;width:0;height:0;z-index:9000}
 .kc-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
