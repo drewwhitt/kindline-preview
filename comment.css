@@ -1,0 +1,43 @@
+/* Preview-only comment layer. Remove comment.css + comment.js (and their tags) before a real launch. */
+#kc-dock,#kc-dock *,#kc-note,#kc-note *,#kc-panel,#kc-panel *,#kc-pins,#kc-pins *{box-sizing:border-box;font-family:"DM Sans",system-ui,-apple-system,sans-serif}
+#kc-pins{position:absolute;left:0;top:0;width:0;height:0;z-index:9000}
+.kc-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kc-pin span{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#C96A3D;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.kc-pin b{position:absolute;left:0;top:0;width:44px;height:44px;line-height:44px;text-align:center;color:#fff;font-size:13px;font-weight:600;pointer-events:none}
+.kc-pin.kc-active span{background:#23433A}
+#kc-dock{position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9500;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px);transition:bottom .28s ease}
+body.sticky-on #kc-dock{bottom:calc(80px + env(safe-area-inset-bottom))}
+html.menu-open #kc-dock{bottom:calc(12px + env(safe-area-inset-bottom))}
+@media (min-width:761px){#kc-dock{bottom:18px;right:18px}}
+.kc-btn{min-height:40px;padding:0 13px;border-radius:20px;border:1px solid #23433A;background:#EFE8DC;color:#23433A;font-size:13px;font-weight:600;letter-spacing:.01em;cursor:pointer;box-shadow:0 4px 14px rgba(35,67,58,.25);-webkit-tap-highlight-color:transparent;touch-action:manipulation;line-height:1}
+.kc-btn:active{transform:scale(.97)}
+.kc-btn.kc-on{background:#C96A3D;border-color:#C96A3D;color:#fff}
+.kc-btn.kc-solid{background:#23433A;color:#EFE8DC}
+.kc-btn.kc-plain{box-shadow:none;background:transparent}
+.kc-btn.kc-danger{color:#9a3b1c;border-color:#9a3b1c;box-shadow:none;background:transparent}
+.kc-btn.kc-danger.kc-armed{background:#9a3b1c;color:#fff}
+#kc-hint{display:none;width:100%;text-align:right;font-size:12px;color:#fff;margin:0}
+#kc-hint i{font-style:normal;display:inline-block;background:#23433A;padding:7px 12px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+body.kc-on #kc-hint{display:block}
+body.kc-on,body.kc-on *{cursor:pointer}
+body.kc-on{-webkit-touch-callout:none}
+#kc-note,#kc-panel{position:fixed;z-index:9600;left:12px;right:12px;top:12px;margin-left:auto;max-width:380px;background:#EFE8DC;color:#1d2b26;border:1px solid #23433A;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px;display:none}
+@media (min-width:761px){#kc-note,#kc-panel{left:auto;right:18px;top:18px}}
+#kc-note.kc-open,#kc-panel.kc-open{display:block}
+.kc-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:14px;font-weight:600;color:#23433A}
+.kc-h small{font-weight:400;opacity:.75;display:block;font-size:12px;margin-top:2px}
+.kc-x{width:44px;height:44px;margin:-8px -8px -8px 0;border:0;background:none;font-size:24px;color:#23433A;cursor:pointer}
+#kc-text{width:100%;min-height:110px;resize:vertical;border:1px solid #23433A;border-radius:10px;padding:10px;font-size:16px;line-height:1.4;background:#fff;color:#1d2b26}
+.kc-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.kc-row .kc-btn{box-shadow:none}
+#kc-list{list-style:none;margin:0;padding:0;max-height:48vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#kc-list li{border-top:1px solid rgba(35,67,58,.2)}
+#kc-list li button{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;padding:9px 2px;cursor:pointer;font-size:14px;line-height:1.35;color:#1d2b26}
+#kc-list li em{font-style:normal;font-size:12px;color:#8e4524;font-weight:600;display:block}
+#kc-empty{font-size:14px;margin:6px 0 2px;opacity:.8}
+#kc-fallback{display:none;width:100%;min-height:120px;margin-top:10px;border:1px solid #23433A;border-radius:10px;padding:8px;font-size:16px;background:#fff}
+
+#kc-dock>.kc-btn{background:rgba(239,232,220,.94)}
+#kc-dock>.kc-btn.kc-on{background:#C96A3D;border-color:#fff;color:#fff}
+.kc-row .kc-btn{min-height:44px}
+#kc-panel .kc-scope{font-size:12px;color:#4F5E56;margin:-4px 0 8px}
